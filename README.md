@@ -74,8 +74,8 @@ cmake --build build-win
 ## What's left
 
 - A first release. GitHub Actions builds the Windows `.zip` and the Linux AppImage on every push; no version is published yet.
-- Achievements through RecompLauncher. Its setup and settings file is written ([recomplauncher.json](recomplauncher.json)) but has not been tried in the launcher itself.
-- A real Windows PC: so far the Windows build has only been run under Wine, with a game library built on Linux. Building the game *on* Windows is untested.
+- RecompLauncher: the setup and settings file ([recomplauncher.json](recomplauncher.json)) and ten achievements ([tools/achievements.json](tools/achievements.json)) are written and tested on their own, but not yet inside the launcher.
+- A real Windows PC with the real game: the Windows build has been played by test bots under Wine, with a game library built on Linux. CI runs the setup step on Windows with a small stand-in program.
 - Playing the whole game by hand. Testing so far is scripted play in all eight modes, plus long automatic story runs.
 
 ## How it works
@@ -86,7 +86,8 @@ cmake --build build-win
 | `gamelib/` | the glue compiled together with your game's code |
 | `game/` | the translator's configuration for this disc |
 | `dreamcomp/` | the framework: SH-4 translator, console hardware, renderer, launcher |
-| `tools/` | toolchain downloads and test bots |
+| `lib/` | the Recomp Achievements library |
+| `tools/` | toolchain downloads, packaging and test bots |
 
 Facts about the game itself are in [docs/GAME-INTERNALS.md](docs/GAME-INTERNALS.md).
 
@@ -95,3 +96,5 @@ Facts about the game itself are in [docs/GAME-INTERNALS.md](docs/GAME-INTERNALS.
 Built on [dreamcomp](https://github.com/danielgomesvieira2000/dreamcomp) and dream-recomp by phobos665, which includes parts of [Flycast](https://github.com/flyinghead/flycast). Licensed under the GPL, version 2 ([LICENSE](LICENSE)). Third-party parts are listed in [dreamcomp/THIRD_PARTY_NOTICES.md](dreamcomp/THIRD_PARTY_NOTICES.md).
 
 Project Justice is a trademark and copyright of Capcom. This is an unofficial fan project, not affiliated with or endorsed by Capcom or Sega. Screenshots are shown for identification only.
+
+Achievements use [Recomp Achievements](lib/recomp_achievements) with rcheevos and cJSON. The licences of everything in the packages are in [licenses/](licenses).

@@ -23,5 +23,9 @@ Some cuts fade out the last picture: one render goes to `FB_W_SOF1 = 0x01712000`
 | `0x0C2FC087` | u8 | 1 in a player's game, 0 in the attract demo | observed |
 | `0x0C2FC08A` | u8 | story episode, from 0 | observed for five episodes |
 | `0x0C2FC093` | u8 | 1 round running, 2 round over | observed |
-| `0x0C2FC0B4` | u8 | rounds finished in this match | observed |
-| `0x0C2FC3BC` | u8 | matches finished (won and lost not told apart yet) | observed |
+| `0x0C2FC0B4` | u8 | rounds the player has won in this match | 1, 2 in won matches; stayed 0 in a lost one |
+| `0x0C2FC0B5` | u8 | the same for player 2 (or the computer) | 1, 2 in a lost match |
+| `0x0C2FC090` | u8 | becomes 1 when the ending starts | three story runs; never in a lost one |
+| `0x0C2FC089` | u8 | 1 in a tournament | observed |
+| `0x0C2FC3BC` | u8 | matches the player has won | counts up when a match is won; stayed 0 in a lost one |
+| `0x0C2FC0AC`, `0x0C2FC0AD` | u8 | how the first and second won rounds ended | changes with each win; the codes are not decoded |

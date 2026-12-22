@@ -64,6 +64,12 @@ jobs:
           tools/package.sh linux "${{ steps.version.outputs.version }}" build/linux dist
           rm -rf dist/stage-linux
           ls -la dist
+      - name: Build a stand-in game with the AppImage   # no game data: tools/selftest_disc.py
+        run: |
+          (mkdir -p selftest && cd selftest && ../dist/*.AppImage --appimage-extract > /dev/null)
+          python3 tools/selftest_disc.py selftest/squashfs-root/usr/bin selftest/disc
+          timeout 600 selftest/squashfs-root/AppRun --prepare --data "$PWD/selftest/data dir" --rom="$PWD/selftest/disc/selftest.gdi" || { tail -40 "selftest/data dir/setup.log"; exit 1; }
+          test -s "selftest/data dir/gamecode/projectjustice_game.stamp"
       - uses: actions/upload-artifact@v4
         with: { name: linux, path: dist/*.AppImage, if-no-files-found: error, compression-level: 0 }
 
@@ -98,17 +104,53 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: windows, path: dist/*.zip, if-no-files-found: error, compression-level: 0 }
 
+      - name: Stand-in vulkan-1.dll for the test machine (never shipped)
+        run: |
+          mkdir -p stub
+          grep -oE '^ *vk[A-Za-z0-9]+' build/win-deps/lib/vulkan-1.def | tr -d ' ' | sed 's/.*/__declspec(dllexport) void &(void) {}/' > stub/vulkan-1.c
+          (cd stub && ../build/zig/zig cc -target x86_64-windows-gnu -shared -o vulkan-1.dll vulkan-1.c)
+          cp tools/selftest_disc.py stub/
+      - uses: actions/upload-artifact@v4
+        with: { name: selftest, path: "stub/*.*", retention-days: 1 }
+
+  windows-setup:
+    name: Setup on Windows
+    needs: windows
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: windows, path: zip }
+      - uses: actions/download-artifact@v4
+        with: { name: selftest, path: selftest }
+      - name: Build a stand-in game with the packaged program
+        shell: pwsh
+        run: |
+          Expand-Archive (Get-Item zip/*.zip) "test app"
+          $app = Resolve-Path "test app/ProjectJusticeRecomp"
+          if (Test-Path "$env:SystemRoot/System32/vulkan-1.dll") { "Vulkan loader: the system's" }
+          else { "Vulkan loader: stand-in"; Copy-Item selftest/vulkan-1.dll $app }
+          python selftest/selftest_disc.py "$app" "disc dir"
+          $data = Join-Path $PWD "data dir"
+          $p = Start-Process -Wait -PassThru -NoNewWindow -FilePath "$app/ProjectJusticeRecomp.exe" -RedirectStandardOutput out.txt -RedirectStandardError err.txt `
+            -ArgumentList '--prepare', '--data', "`"$data`"", "`"--rom=$PWD/disc dir/selftest.gdi`""
+          Get-Content out.txt, err.txt | Select-Object -Last 15
+          Get-ChildItem -Recurse $data | Select-Object -First 20 FullName, Length
+          if ($p.ExitCode -ne 0 -or -not (Test-Path "$data/gamecode/projectjustice_game.stamp")) {
+            "exit code $($p.ExitCode)"; if (Test-Path "$data/setup.log") { Get-Content "$data/setup.log" -Tail 40 }; exit 1
+          }
+
   release:
     name: Publish release
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [ linux, windows ]
+    needs: [ linux, windows, windows-setup ]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { path: dist, merge-multiple: true }
+        with: { path: dist, pattern: "{linux,windows}", merge-multiple: true }
       - name: Create the release
         env:
           GH_TOKEN: ${{ github.token }}

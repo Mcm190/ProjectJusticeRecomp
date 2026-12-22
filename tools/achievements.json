@@ -1,0 +1,94 @@
+{
+ "format": 1,
+ "game": "projectjustice",
+ "source": "memory",
+ "console": "dc",
+ "versions": ">=0.1.0",
+ "rich_presence": "Display:\n?0xH2fc087=1_0xH2fc089=1?Playing a tournament\n?0xH2fc087=1_0xH2fc093=1?In a fight\n?0xH2fc087=1?Getting ready to fight\nIn the menus\n",
+ "achievements": [
+  {
+   "id": 1,
+   "title": "First Lesson",
+   "description": "Win a round.",
+   "points": 2,
+   "icon": "flag:green",
+   "trigger": "0xH2fc087=1_d0xH2fc0b4<0xH2fc0b4"
+  },
+  {
+   "id": 2,
+   "title": "Class Dismissed",
+   "description": "Win a match.",
+   "points": 3,
+   "icon": "medal:red",
+   "trigger": "0xH2fc087=1_d0xH2fc3bc<0xH2fc3bc"
+  },
+  {
+   "id": 3,
+   "title": "New Transfer",
+   "description": "Clear stage 1 in Arcade mode.",
+   "points": 5,
+   "icon": "rocket:blue",
+   "trigger": "0xH2fc087=1_0xH2fc089=0_d0xH2fc08a=0_0xH2fc08a=1",
+   "type": "progression"
+  },
+  {
+   "id": 4,
+   "title": "Halfway to the Truth",
+   "description": "Clear stage 3 in Arcade mode.",
+   "points": 10,
+   "icon": "compass:blue",
+   "trigger": "0xH2fc087=1_0xH2fc089=0_d0xH2fc08a=2_0xH2fc08a=3",
+   "type": "progression"
+  },
+  {
+   "id": 5,
+   "title": "The Final Episode",
+   "description": "Clear stage 5 in Arcade mode.",
+   "points": 10,
+   "icon": "mountain:gold",
+   "trigger": "0xH2fc087=1_0xH2fc089=0_d0xH2fc08a=4_0xH2fc08a=5",
+   "type": "progression"
+  },
+  {
+   "id": 6,
+   "title": "Project: Justice",
+   "description": "Finish Arcade mode and see an ending.",
+   "points": 25,
+   "icon": "trophy:blue",
+   "trigger": "0xH2fc087=1_d0xH2fc090=0_0xH2fc090=1",
+   "type": "win"
+  },
+  {
+   "id": 7,
+   "title": "Perfect Attendance",
+   "description": "Win a round without losing any health.",
+   "points": 10,
+   "icon": "shield:blue",
+   "trigger": "0xH2fc087=1_d0xH2fc0b4<0xH2fc0b4_0x 301ed2=200"
+  },
+  {
+   "id": 8,
+   "title": "Saved by the Bell",
+   "description": "Win a round with a tenth of your health or less.",
+   "points": 10,
+   "icon": "flame:red",
+   "trigger": "0xH2fc087=1_d0xH2fc0b4<0xH2fc0b4_0x 301ed2>0_0x 301ed2<=20"
+  },
+  {
+   "id": 9,
+   "title": "Straight A Student",
+   "description": "Win a match without losing a round.",
+   "points": 5,
+   "icon": "crown:gold",
+   "trigger": "0xH2fc087=1_d0xH2fc3bc<0xH2fc3bc_0xH2fc0b5=0"
+  },
+  {
+   "id": 10,
+   "title": "Fully Charged",
+   "description": "Fill your power gauge to five stocks.",
+   "points": 5,
+   "icon": "bolt:purple",
+   "trigger": "0xH2fc087=1_d0xH301f9d<5_0xH301f9d=5"
+  }
+ ]
+}

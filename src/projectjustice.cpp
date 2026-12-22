@@ -17,6 +17,7 @@
 #include "dreamcomp/port.h"
 #include "dreamcomp/settings.h"
 #include "devtools.h"
+#include "achievements.h"
 #include "widescreen.h"
 #ifdef PJ_GAME_LIBRARY
 #include "builder.h"
@@ -187,9 +188,13 @@ const dreamcomp::PortInfo kInfo = [] {
     p.early_args = early_args;
     p.players = 4;
     p.widescreen = pj::set_aspect;
+    p.on_start = pj::achievements_start;
+    p.on_vblank = [](dream::System& sys, dreamcomp::Settings&) {
 #ifndef PJ_GAME_LIBRARY
-    p.on_vblank = [](dream::System& sys, dreamcomp::Settings&) { pj::dev_vblank(sys); };
+        pj::dev_vblank(sys);
 #endif
+        pj::achievements_vblank(sys);
+    };
     p.hud.enabled = true;
     // The game's 2D drawing is all hardware sprites and packed-colour polygons; its 3D library only
     // sends float or intensity colours (docs/GAME-INTERNALS.md "2D pieces").
