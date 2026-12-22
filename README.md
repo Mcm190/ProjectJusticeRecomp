@@ -13,7 +13,7 @@ Get the latest version from [Releases](../../releases/latest).
 - **Windows:** unzip the `.zip` and run `ProjectJusticeRecomp.exe`.
 - **Linux:** `chmod +x` the AppImage and run it.
 
-Choose your disc image (`.cue`, `.gdi`, `.chd` or `.cdi`) when it asks. It builds the game from it once: about 90 seconds on a 16-thread PC, longer on slower ones and possibly much longer on Windows. You need a graphics card with Vulkan and 1.5 GB of free space for the build. See the [known issues](#known-issues).
+Choose your disc image (USA, (NTSC-U v1.001)`.cue`, `.gdi`, `.chd` or `.cdi`) when it asks. It builds the game from it once: about 90 seconds on a 16-thread PC, longer on slower ones and possibly much longer on Windows. You need a graphics card with Vulkan and 1.5 GB of free space for the build. See the [known issues](#known-issues).
 
 ## Screenshots
 
