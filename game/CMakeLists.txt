@@ -8,6 +8,8 @@ endif()
 dreamcomp_add_port(projectjustice
   TITLE "Project Justice"
   OUTPUT_NAME ProjectJusticeRecomp
+  ICON ${PROJECT_SOURCE_DIR}/res/icon_256.png
+  ICON_ICO ${PROJECT_SOURCE_DIR}/res/icon.ico
   SOURCES ${_sources})
 if(NOT TARGET projectjustice_boot)
   return()

@@ -622,6 +622,8 @@ struct Live {
         renderer.set_text_control(pvr_.reg(0x0E4));
         // Capture FB_W_SOF1 before the guest can change the target.
         target_valid_ = describe_target(pending_target_);
+        // FB_W_SOF1 bit 24: the picture goes to texture memory, not to a display buffer (dreamcomp).
+        render_to_texture_ = (pvr_.reg(0x060) & (1u << 24)) != 0;
 #ifdef DREAM_DRAW_WORKER
         // Texture uploads and extension hooks above see live guest memory.
         // Only immutable decoded geometry and private Vulkan state are used
@@ -665,7 +667,7 @@ struct Live {
     }
 #endif
 
-    void complete_draw(bool ok, const dream::render::vk::Offscreen& target) {
+    void complete_draw(bool ok, dream::render::vk::Offscreen& target) {
         if (!ok) {
             if (!reported_error) {
                 reported_error = true;
@@ -675,7 +677,10 @@ struct Live {
         }
         await_render = false;
         strip_calls += renderer.strip_draw_calls;
-        if (target_valid_) write_back(pending_target_);
+        if (target_valid_ && render_to_texture_)
+            write_texture(pending_target_, target);
+        else if (target_valid_)
+            write_back(pending_target_);
         ++rendered;
     }
 
@@ -701,6 +706,46 @@ struct Live {
             h = display.height;
         }
         return dream::render::describe_write_framebuffer(pvr_.reg_block(), w, h, target);
+    }
+    // A render to texture (dreamcomp): the guest is about to draw with this picture, so it is the one
+    // kind of render that is always written to video memory. Only these are read back from the GPU:
+    // Project Justice does it for one frame per fade. The address is unambiguous here, unlike the
+    // display buffers --framebuffer-writeback is about.
+    void write_texture(dream::render::FramebufferInfo info, dream::render::vk::Offscreen& target) {
+        // The clip rectangle may be larger than the picture (Project Justice: 1024x512 with a stride of
+        // 640 pixels); rows never overlap, and there is no more than one screen of it.
+        const std::uint32_t stride = (pvr_.reg(0x04C) & 0x1FFu) * 8u / bytes_per_written_pixel(info);
+        info.width = std::min(info.width, kGuestWidth);
+        if (stride) info.width = std::min(info.width, stride);
+        info.height = std::min(info.height, kGuestHeight);
+        info.modulus = stride > info.width ? stride - info.width : 0u;
+        const std::uint32_t* src = target.pixels();
+        const std::uint32_t sw = target.width(), sh = target.height();
+        if (!src || !sw || !sh) return;
+        // The render covers the 640x480 screen at the chosen resolution: average it down to the texels,
+        // at most 2x2 samples each (8x is 26 million pixels, and this must not cost a frame).
+        std::vector<std::uint32_t> out(static_cast<std::size_t>(info.width) * info.height);
+        for (std::uint32_t y = 0; y < info.height; ++y) {
+            const std::uint32_t y0 = y * sh / kGuestHeight, y1 = std::max(y0 + 1, (y + 1) * sh / kGuestHeight);
+            for (std::uint32_t x = 0; x < info.width; ++x) {
+                const std::uint32_t x0 = x * sw / kGuestWidth, x1 = std::max(x0 + 1, (x + 1) * sw / kGuestWidth);
+                std::uint32_t c[3] = {}, n = 0;
+                for (std::uint32_t v = y0; v < y1 && v < sh; v += std::max(1u, (y1 - y0) / 2))
+                    for (std::uint32_t u = x0; u < x1 && u < sw; u += std::max(1u, (x1 - x0) / 2), ++n)
+                        for (int k = 0; k < 3; ++k)
+                            c[k] += (src[static_cast<std::size_t>(v) * sw + u] >> (8 * k)) & 0xFFu;
+                n = std::max(n, 1u);
+                out[static_cast<std::size_t>(y) * info.width + x] =
+                    0xFF000000u | (c[2] / n) << 16 | (c[1] / n) << 8 | c[0] / n;
+            }
+        }
+        if (!dream::render::encode_framebuffer(info, out.data(), info.width, info.height, memory_.vram(),
+                                               dream::mem::DcMemory::kVramSize))
+            return;
+        ++written_back;
+        const std::uint32_t bytes =
+            (info.width + info.modulus) * info.height * bytes_per_written_pixel(info);
+        renderer.textures().invalidate_range(info.address, info.address + bytes);
     }
     void write_back(const dream::render::FramebufferInfo& target) {
         target_address = target.address;
@@ -1443,6 +1488,7 @@ private:
     std::vector<std::uint32_t> targets_;  // every buffer the renderer has drawn into
     dream::render::FramebufferInfo pending_target_;
     bool target_valid_ = false;
+    bool render_to_texture_ = false;
 #ifdef DREAM_DRAW_WORKER
 #ifdef DREAM_ASYNC_PRESENT
     std::future<bool> pending_present_;

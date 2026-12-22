@@ -12,7 +12,7 @@ In 1,800 captured frames over six modes, 2D pieces were always hardware sprites 
 
 ## Fade from the previous picture
 
-Some cuts fade out the last picture: one render goes to `FB_W_SOF1 = 0x01712000` (bit 24: texture memory), then a full-screen sprite shows it (RGB565, 640 wide, texture `0x712000`). The renderer does not write that picture to video memory yet, so stripes show.
+Some cuts fade out the last picture: one render goes to `FB_W_SOF1 = 0x01712000` (bit 24: texture memory), then a full-screen sprite shows it (RGB565, 640 wide, texture `0x712000`). The engine writes just these renders to video memory (`write_texture` in `boot_main.cpp`).
 
 ## Memory
 

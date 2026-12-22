@@ -1,0 +1,143 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "Project Justice Recompiled",
+  "repo": "Mcm190/ProjectJusticeRecomp",
+  "inputs": [
+    {
+      "id": "game",
+      "label": "Your Project Justice (USA) disc image (.cue, .gdi, .chd or .cdi)",
+      "help": "Needs the Dreamcast USA release, T-1219N. Pick the .cue or .gdi file itself and keep its track files beside it.",
+      "formats": [
+        { "type": "file", "extensions": ["cue", "gdi", "chd", "cdi"] }
+      ]
+    }
+  ],
+  "start": {
+    "program": ["ProjectJusticeRecomp.exe", "AppRun"],
+    "args": ["--no-launcher", "--window", "--data", "{data}", "--rom={input:game}"]
+  },
+  "prepare": {
+    "program": ["ProjectJusticeRecomp.exe", "AppRun"],
+    "args": ["--prepare", "--data", "{data}", "--rom={input:game}"],
+    "label": "Build the game from your disc",
+    "done": ["{data}/gamecode/projectjustice_game.stamp"]
+  },
+  "config": [
+    {
+      "id": "main",
+      "format": "ini",
+      "file": [{ "path": "{data}/settings.ini" }]
+    }
+  ],
+  "saves": ["{data}/vmu_a1.bin"],
+  "folders": {
+    "game": [{ "path": "{data}/gamecode" }],
+    "saves": [{ "path": "{data}" }],
+    "logs": [{ "path": "{data}" }]
+  },
+  "exit_codes": {
+    "2": "That disc image can't be read. Use a .cue (with its .bin files), .gdi, .chd or .cdi.",
+    "3": "That's a different game or release. This needs Project Justice (USA), T-1219N.",
+    "4": "Building the game was cancelled.",
+    "5": "The game code couldn't be built or loaded. setup.log in the game's data folder says why."
+  },
+  "settings": [
+    {
+      "id": "window",
+      "label": "Window mode",
+      "help": "Alt+Enter switches at any time.",
+      "choices": [
+        { "label": "Windowed", "set": { "fullscreen": "false" } },
+        { "label": "Fullscreen", "set": { "fullscreen": "true" } }
+      ],
+      "defaults": { "fullscreen": "false" }
+    },
+    {
+      "id": "resolution",
+      "label": "Resolution",
+      "help": "Draws the game at a multiple of the console's 640x480.",
+      "choices": [
+        { "label": "Original (480p)", "set": { "scale": "1" } },
+        { "label": "2x (960p)", "set": { "scale": "2" } },
+        { "label": "3x (1440p)", "set": { "scale": "3" } },
+        { "label": "4x (1920p)", "set": { "scale": "4" } },
+        { "label": "5x (2400p)", "set": { "scale": "5" } },
+        { "label": "6x (2880p)", "set": { "scale": "6" } },
+        { "label": "8x (3840p)", "set": { "scale": "8" } }
+      ],
+      "defaults": { "scale": "2" }
+    },
+    {
+      "id": "aspect",
+      "label": "Aspect ratio",
+      "help": "Match window widens the view, up to 32:9, without stretching it.",
+      "choices": [
+        { "label": "Match window (widescreen, ultrawide)", "set": { "aspect": "expanded" } },
+        { "label": "Original (4:3)", "set": { "aspect": "original" } }
+      ],
+      "defaults": { "aspect": "expanded" }
+    },
+    {
+      "id": "hud_layout",
+      "label": "HUD layout",
+      "help": "On a widened picture: in the middle, as on the console, or out at the screen's edges.",
+      "choices": [
+        { "label": "Original", "set": { "hud_layout": "center" } },
+        { "label": "At the edges", "set": { "hud_layout": "edges" } }
+      ],
+      "defaults": { "hud_layout": "center" },
+      "when": { "aspect": "expanded" }
+    },
+    {
+      "id": "frame_rate",
+      "label": "Frame rate",
+      "help": "The game runs at 60. Auto blends in extra frames on displays faster than 60 Hz.",
+      "choices": [
+        { "label": "Auto", "set": { "fps": "auto" } },
+        { "label": "120", "set": { "fps": "120" } },
+        { "label": "60 (original)", "set": { "fps": "60" } }
+      ],
+      "defaults": { "fps": "auto" }
+    },
+    {
+      "id": "frame_timing",
+      "label": "Frame timing",
+      "help": "Match display follows your screen when it's within 0.5% of the console's 59.94 Hz.",
+      "advanced": true,
+      "choices": [
+        { "label": "Match display", "set": { "frame_timing": "display" } },
+        { "label": "Exact 59.94 Hz", "set": { "frame_timing": "exact" } }
+      ],
+      "defaults": { "frame_timing": "display" }
+    },
+    {
+      "id": "volume",
+      "label": "Volume",
+      "group": "Sound",
+      "slider": { "key": "volume", "min": 0, "max": 100, "step": 5, "format": "%d" },
+      "defaults": { "volume": "100" }
+    },
+    {
+      "id": "loud_sounds",
+      "label": "Loud sounds",
+      "group": "Sound",
+      "help": "The console's mix clips on the loudest hits. Softened rounds those peaks off.",
+      "choices": [
+        { "label": "Original", "set": { "clip": "hard" } },
+        { "label": "Softened", "set": { "clip": "soft" } }
+      ],
+      "defaults": { "clip": "hard" }
+    },
+    {
+      "id": "rumble",
+      "label": "Rumble strength",
+      "group": "Controllers",
+      "slider": { "key": "rumble", "min": 0, "max": 100, "step": 10, "format": "%d" },
+      "defaults": { "rumble": "100" }
+    }
+  ],
+  "actions": [
+    { "id": "saves", "label": "Saves and settings", "help": "Your memory card and settings file.", "open": "saves" }
+  ]
+}

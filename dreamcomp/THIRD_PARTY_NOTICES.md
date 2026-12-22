@@ -5,6 +5,9 @@
 | dream-recomp | `engine/` | GPL-2.0 | phobos665; vendored subtree, changes listed in `docs/engine-changes.md` |
 | Flycast (portions, via dream-recomp) | `engine/runtime/src/aica/` and others | GPL-2.0 | flyinghead and contributors; see the engine's ADR 1 |
 | libchdr | `engine/third_party/libchdr` (submodule) | BSD-3-Clause | rtissera |
+| zstd 1.5.7 (decoder) | `engine/third_party/libchdr/deps` | BSD-3-Clause or GPL-2.0 (dual) | Meta Platforms; `.chd` images |
+| miniz 3.1.2 | `engine/third_party/libchdr/deps` | MIT | Rich Geldreich, RAD Game Tools, Valve; `.chd` images |
+| LZMA SDK 26.02 | `engine/third_party/libchdr/deps` | public domain | Igor Pavlov; `.chd` images |
 | toml++ | `engine/third_party/tomlplusplus` | MIT | Mark Gillard |
 | doctest | `engine/third_party/doctest` | MIT | engine tests only |
 | SDL3 | fetched to `.deps/`, not committed | zlib | libsdl.org; shipped as SDL3.dll in Windows packages |

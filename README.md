@@ -73,9 +73,8 @@ cmake --build build-win
 
 ## What's left
 
-- Cross-fades that start from the previous picture show stripes for a moment. The cause is known: the game renders that one picture into a texture.
-- Release packages (Windows `.zip`, Linux AppImage) built by GitHub Actions.
-- RecompLauncher setup and settings, and achievements.
+- A first release. GitHub Actions builds the Windows `.zip` and the Linux AppImage on every push; no version is published yet.
+- Achievements through RecompLauncher. Its setup and settings file is written ([recomplauncher.json](recomplauncher.json)) but has not been tried in the launcher itself.
 - A real Windows PC: so far the Windows build has only been run under Wine, with a game library built on Linux. Building the game *on* Windows is untested.
 - Playing the whole game by hand. Testing so far is scripted play in all eight modes, plus long automatic story runs.
 

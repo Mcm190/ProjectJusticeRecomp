@@ -143,3 +143,10 @@ or the runtime. Previously a slot at the end of the function's range returned to
 `engine/cmake/DreamAddGame.cmake`: `DREAM_GAME_LIBRARY=ON` builds `<id>_boot` with no translated units
 and without needing the extracted executable. The port registers the units itself (`register_functions`)
 from a library built on the player's machine. The executable's rules moved to `_dream_game_executable`.
+
+## Render to texture is written to video memory (Project Justice, 2026-12-22)
+
+`engine/runtime/boot/boot_main.cpp`: a render whose `FB_W_SOF1` has bit 24 set (the texture memory
+path) is read back once, averaged down to the console's size and written to video memory, whatever
+`--framebuffer-writeback` says. Before, a title that fades from its previous picture showed whatever
+was in that memory. Renders to display buffers are untouched, so nothing is read back otherwise.
