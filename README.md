@@ -26,6 +26,8 @@ Pressing both stick buttons (L3 + R3) opens the PC options at any time:
 
 ![A fight in the amusement park](docs/images/amusement-park.jpg)
 
+![The fighter select screen in Free Mode](docs/images/fighter-select.jpg)
+
 ![A story scene](docs/images/story.jpg)
 
 ![The versus screen](docs/images/versus.jpg)
@@ -76,6 +78,7 @@ cmake --build build-win
 - A first release. GitHub Actions builds the Windows `.zip` and the Linux AppImage on every push; no version is published yet.
 - RecompLauncher: the setup and settings file ([recomplauncher.json](recomplauncher.json)) and ten achievements ([tools/achievements.json](tools/achievements.json)) are written and tested on their own, but not yet inside the launcher.
 - A real Windows PC with the real game: the Windows build has been played by test bots under Wine, with a game library built on Linux. CI runs the setup step on Windows with a small stand-in program.
+- Setup of the Windows version under Wine or Proton. The game runs there, but the bundled compiler stops with `manifest_create Unexpected`, because Wine lacks part of `NtLockFile`. On Linux, use the Linux version.
 - Playing the whole game by hand. Testing so far is scripted play in all eight modes, plus long automatic story runs.
 
 ## How it works
