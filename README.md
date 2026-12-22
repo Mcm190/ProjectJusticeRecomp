@@ -6,7 +6,14 @@ A static recompilation of **Project Justice** (Rival Schools 2, Capcom, 2000) fo
 
 **No game code or data is in this repository or in any build of it.** You need your own dump of Project Justice (USA), T-1219N.
 
-> **Status: work in progress.** The game plays from a source build on Linux, and a cross-built Windows version runs. There are no downloads yet; see [what's left](#whats-left).
+## Download
+
+Get the latest version from [Releases](../../releases/latest).
+
+- **Windows:** unzip the `.zip` and run `ProjectJusticeRecomp.exe`.
+- **Linux:** `chmod +x` the AppImage and run it.
+
+Choose your disc image (`.cue`, `.gdi`, `.chd` or `.cdi`) when it asks. It builds the game from it once: about 90 seconds on a 16-thread PC, longer on slower ones and possibly much longer on Windows. You need a graphics card with Vulkan and 1.5 GB of free space for the build. See the [known issues](#known-issues).
 
 ## Screenshots
 
@@ -73,9 +80,8 @@ cmake -S . -B build-win -G Ninja -DCMAKE_BUILD_TYPE=Release \
 cmake --build build-win
 ```
 
-## What's left
+## Known issues
 
-- A first release. GitHub Actions builds the Windows `.zip` and the Linux AppImage on every push; no version is published yet.
 - RecompLauncher: the setup and settings file ([recomplauncher.json](recomplauncher.json)) and ten achievements ([tools/achievements.json](tools/achievements.json)) are written and tested on their own, but not yet inside the launcher.
 - A real Windows PC with the real game: the Windows build has been played by test bots under Wine, with a game library built on Linux. CI runs the setup step on Windows with a small stand-in program.
 - Setup of the Windows version under Wine or Proton. The game runs there, but the bundled compiler stops with `manifest_create Unexpected`, because Wine lacks part of `NtLockFile`. On Linux, use the Linux version.

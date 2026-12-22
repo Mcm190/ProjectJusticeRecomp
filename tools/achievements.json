@@ -3,7 +3,7 @@
  "game": "projectjustice",
  "source": "memory",
  "console": "dc",
- "versions": ">=0.1.0",
+ "versions": ">=1.0.0",
  "rich_presence": "Display:\n?0xH2fc087=1_0xH2fc089=1?Playing a tournament\n?0xH2fc087=1_0xH2fc093=1?In a fight\n?0xH2fc087=1?Getting ready to fight\nIn the menus\n",
  "achievements": [
   {
