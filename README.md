@@ -1,0 +1,98 @@
+# Project Justice Recompiled
+
+A static recompilation of **Project Justice** (Rival Schools 2, Capcom, 2000) for the Dreamcast, running natively on Windows and Linux. The game's SH-4 code is translated to C++ and compiled for your PC, on your PC, from your own disc.
+
+![Batsu and Akira about to fight in the school courtyard](docs/images/fight-courtyard.jpg)
+
+**No game code or data is in this repository or in any build of it.** You need your own dump of Project Justice (USA), T-1219N.
+
+> **Status: work in progress.** The game plays from a source build on Linux, and a cross-built Windows version runs. There are no downloads yet; see [what's left](#whats-left).
+
+## Screenshots
+
+Ultrawide widens the view instead of stretching it. The HUD keeps its proportions, in the middle or out at the edges.
+
+![A team-up attack at 21:9](docs/images/ultrawide-21x9.jpg)
+
+![A fight at 32:9](docs/images/ultrawide-32x9.jpg)
+
+Pressing both stick buttons (L3 + R3) opens the PC options at any time:
+
+![Graphics options: resolution, aspect ratio, window mode and HUD layout](docs/images/options-graphics.jpg)
+
+![Controls options: four players](docs/images/options-controls.jpg)
+
+![A team-up technique](docs/images/team-up.jpg)
+
+![A fight in the amusement park](docs/images/amusement-park.jpg)
+
+![A story scene](docs/images/story.jpg)
+
+![The versus screen](docs/images/versus.jpg)
+
+![The game's mode select](docs/images/mode-select.jpg)
+
+The first start asks for your disc and builds the game from it:
+
+![The launcher](docs/images/launcher.jpg)
+
+![The game being built](docs/images/setup.jpg)
+
+## Features
+
+- Native game code. The console's graphics and sound chips are emulated around it, with a Vulkan renderer.
+- 1x to 8x resolution, and any window shape up to 32:9. Menus and other 2D screens stay 4:3.
+- The game's own 60 fps, or 120 with blended in-between frames on faster displays.
+- Four players, controller profiles, rumble, and keyboard.
+- Memory card saves.
+- `--prepare`, a setup step without a window, for launchers.
+
+The Dreamcast has no programmable shaders, so there are none to translate: its fixed graphics functions are reproduced by the renderer's own.
+
+## Building from source
+
+You need CMake, Ninja, a C++20 compiler, SDL3, the Vulkan headers and loader, and `glslangValidator` or `glslc`.
+
+```sh
+tools/fetch_zig.sh linux
+cmake -S . -B build-host -G Ninja -DCMAKE_BUILD_TYPE=Release -DPJ_ZIG_DIR="$PWD/build/zig"
+cmake --build build-host
+build-host/game/ProjectJusticeRecomp
+```
+
+Choose your disc image (`.cue`, `.gdi`, `.chd` or `.cdi`) in the window, or drop it there. The first start then builds the game: about 80 seconds with 16 threads, longer with fewer.
+
+For Windows, cross-compiled from Linux:
+
+```sh
+tools/fetch_win_deps.sh && tools/fetch_zig.sh windows
+cmake -S . -B build-win -G Ninja -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_TOOLCHAIN_FILE=cmake/zig-windows.cmake -DPJ_ZIG_DIR="$PWD/build/zig-windows"
+cmake --build build-win
+```
+
+## What's left
+
+- Cross-fades that start from the previous picture show stripes for a moment. The cause is known: the game renders that one picture into a texture.
+- Release packages (Windows `.zip`, Linux AppImage) built by GitHub Actions.
+- RecompLauncher setup and settings, and achievements.
+- A real Windows PC: so far the Windows build has only been run under Wine, with a game library built on Linux. Building the game *on* Windows is untested.
+- Playing the whole game by hand. Testing so far is scripted play in all eight modes, plus long automatic story runs.
+
+## How it works
+
+| Folder | What |
+|---|---|
+| `src/` | the port: setup, widescreen, settings |
+| `gamelib/` | the glue compiled together with your game's code |
+| `game/` | the translator's configuration for this disc |
+| `dreamcomp/` | the framework: SH-4 translator, console hardware, renderer, launcher |
+| `tools/` | toolchain downloads and test bots |
+
+Facts about the game itself are in [docs/GAME-INTERNALS.md](docs/GAME-INTERNALS.md).
+
+## Credits and licence
+
+Built on [dreamcomp](https://github.com/danielgomesvieira2000/dreamcomp) and dream-recomp by phobos665, which includes parts of [Flycast](https://github.com/flyinghead/flycast). Licensed under the GPL, version 2 ([LICENSE](LICENSE)). Third-party parts are listed in [dreamcomp/THIRD_PARTY_NOTICES.md](dreamcomp/THIRD_PARTY_NOTICES.md).
+
+Project Justice is a trademark and copyright of Capcom. This is an unofficial fan project, not affiliated with or endorsed by Capcom or Sega. Screenshots are shown for identification only.

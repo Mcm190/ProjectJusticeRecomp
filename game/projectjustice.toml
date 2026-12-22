@@ -1,0 +1,60 @@
+# Project Justice (USA), T1219N V1.001 -- dreamcomp game config.
+# Format: dreamcomp/engine/docs/game-config.md. Measured on the owner's disc; never commit disc data.
+
+[game]
+id = "projectjustice"
+title = "Project Justice"
+region = "U"
+product = "T1219N"
+
+[disc]
+sha1_1st_read = "02b51d3b4993396721b66eb4602dd267d243d5f5"
+gdrom = true
+
+[binary]
+path = "extracted/fs/1ST_READ.BIN"   # written by dc.py setup, git-ignored
+load_address = 0x8C010000
+link_address = 0x0C010000            # corrected below once measured
+entry = 0x8C010000
+
+[functions]
+pointers = true
+sweep = true
+# Entries reached only through registers or data the pointer pass skips (tools/seeds.py; each starts
+# right after another function's rts and literal pool).
+extra = [0x0C03A3D6, 0x0C0433FC, 0x0C046320,
+         0x0C154962, 0x0C154D0C,   # Ninja vertex loops, jumped to from a table
+         # State handlers named only in data tables; every other pointer in the image that reads as
+         # code already lands on an emitted instruction (checked 2026-12-22).
+         0x0C05C224, 0x0C06CEF4, 0x0C072918, 0x0C07BF08, 0x0C08AF40]
+
+# Interrupt entry stubs the Shinobi runtime copies below the load address (--suggest-config, boot run 1).
+[[relocations]]
+source = 0x0C2E02D4
+size = 0x34
+dest = 0x8C000000
+overlay = true
+no_fold = true
+[[relocations]]
+source = 0x0C2E0240
+size = 0x34
+dest = 0x8C000100
+overlay = true
+no_fold = true
+[[relocations]]
+source = 0x0C2E0240
+size = 0x34
+dest = 0x8C000400
+overlay = true
+no_fold = true
+[[relocations]]
+source = 0x0C2E0278
+size = 0x58
+dest = 0x8C000600
+overlay = true
+no_fold = true
+
+# Native code of the port called from the translated game (src/widescreen.cpp). A name added here needs its
+# forwarder in gamelib/gamelib.cpp and its entry in gamelib/gamelib_abi.h too.
+[hooks]
+0x0C148CC0 = "pj_perspective@entry"   # (r4 fov, fr4 aspect, fr5 near, fr6 far): the game's only 3D projection
