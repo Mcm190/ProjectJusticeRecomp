@@ -6,7 +6,7 @@ A static recompilation of **Project Justice** (Rival Schools 2, Capcom, 2000) fo
 
 **No game code or data is in this repository or in any build of it.** You need your own dump of Project Justice (USA), T-1219N.
 
-## Download
+## Download 
 
 Get the latest version from [Releases](../../releases/latest).
 
