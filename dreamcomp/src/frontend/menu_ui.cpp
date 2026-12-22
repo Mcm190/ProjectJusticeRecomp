@@ -689,12 +689,6 @@ std::string MenuUi::tab_general() {
                     "How strongly controllers with motors vibrate when the game asks for it. 0 % "
                     "turns rumble off.",
                     true);
-    s += row_radio("fps", "Frame rate", {{"auto", "Auto"}, {"120", "120"}, {"60", "60"}},
-                   draft_.get("fps", "auto"),
-                   "<b>Auto</b> blends an in-between frame between the game's frames on displays "
-                   "of 120 Hz or more.<br/><b>120</b>: always blend.<br/><b>60</b>: only the "
-                   "game's own frames.<br/><br/>The game itself always runs at 60.",
-                   false);
     s += row_radio("frame_timing", "Frame timing",
                    {{"display", "Match display"}, {"exact", "Exact 59.94 Hz"}},
                    draft_.get("frame_timing", "display") == "exact" ? "exact" : "display",
@@ -996,6 +990,12 @@ std::string MenuUi::tab_graphics() {
                    draft_.get_bool("fullscreen", false) ? "true" : "false",
                    "Borderless fullscreen on the window's display. Alt+Enter switches at any time.",
                    true);
+    s += row_radio("fps", "Frame rate", {{"auto", "Auto"}, {"120", "120"}, {"60", "60"}},
+                   draft_.get("fps", "auto"),
+                   "<b>Auto</b> blends an in-between frame between the game's frames on displays "
+                   "of 120 Hz or more.<br/><b>120</b>: always blend.<br/><b>60</b>: only the "
+                   "game's own frames.<br/><br/>The game itself always runs at 60.",
+                   false);
 #ifdef _WIN32
     s += row_radio("latency", "Latency", {{"standard", "Standard"}, {"low", "Low"}},
                    draft_.get("latency", "standard") == "low" ? "low" : "standard",

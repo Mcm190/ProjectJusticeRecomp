@@ -18,7 +18,7 @@ Ultrawide widens the view instead of stretching it. The HUD keeps its proportion
 
 Pressing both stick buttons (L3 + R3) opens the PC options at any time:
 
-![Graphics options: resolution, aspect ratio, window mode and HUD layout](docs/images/options-graphics.jpg)
+![Graphics options: resolution, aspect ratio, window mode, frame rate and HUD layout](docs/images/options-graphics.jpg)
 
 ![Controls options: four players](docs/images/options-controls.jpg)
 

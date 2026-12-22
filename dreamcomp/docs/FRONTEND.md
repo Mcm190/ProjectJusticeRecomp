@@ -44,7 +44,7 @@ reproduce with the default, `latency=low`, `fps=120` or `frame_timing=exact`.
 
 | Tab | Rows | Applies in game |
 |---|---|---|
-| General | Rumble strength (slider, 0 = off), Frame rate (Auto/120/60), Frame timing (Match display / Exact 59.94 Hz; docs/PACING.md), About (credits; opens the read-me) | rumble live; frame rate next start |
+| General | Rumble strength (slider, 0 = off), Frame timing (Match display / Exact 59.94 Hz; docs/PACING.md), About (credits; opens the read-me) | rumble live; frame timing next start |
 | Controls | RecompFrontend's layout, below | bindings: at once |
 | Graphics | Resolution 1–8×, Aspect ratio (Original / Expanded, as in the N64 recomps; Expanded only with `PortInfo::widescreen`), Window mode, Latency (Standard / Low; Windows only; docs/PACING.md), HUD layout (Original = 4:3 centred / Expanded = anchored to the edges; never stretched; with `PortInfo::hud`) | aspect, window mode, HUD live; resolution next start |
 
