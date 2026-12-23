@@ -15,7 +15,7 @@ Get the latest version from [Releases](../../releases/latest).
 
 Choose your disc image (USA, (NTSC-U v1.001)`.cue`, `.gdi`, `.chd` or `.cdi`) when it asks. It builds the game from it once: about 90 seconds on a 16-thread PC, longer on slower ones and possibly much longer on Windows. You need a graphics card with Vulkan and 1.5 GB of free space for the build. See the [known issues](#known-issues).
 
-## Screenshots
+## Screenshots 
 
 Ultrawide widens the view instead of stretching it. The HUD keeps its proportions, in the middle or out at the edges.
 
