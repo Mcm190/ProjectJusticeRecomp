@@ -55,7 +55,7 @@ fullscreen rebuilds the render target at the new shape once the window has held 
 (`Core::follow_window`, `HostControls::set_render_aspect`). There is no stretch or crop mode any
 more. Older settings values read as: `4:3` -> original, any other ratio -> expanded.
 | Sound | Master volume, Loud sounds (Original = the console's hard clipping / Softened = `--soft-clip`) | live |
-| Mods | Texture pack, Open texture folder, Dump textures, mods list (on/off, ▲▼ order, first wins), Open mods folder | next start |
+| Mods | the port's own switches (`PortInfo::mod_switches`: on/off, off by default, live), Texture pack, Open texture folder, Dump textures, mods list (on/off, ▲▼ order, first wins), Open mods folder | next start, except the port's switches |
 
 Option rows copy RecompFrontend's radio rows: the name, then every choice in a row; the selected
 one white and underlined, the others dim, unavailable ones greyed out (aspect ratios beyond

@@ -1,4 +1,12 @@
-The first release of Project Justice (Dreamcast, USA) as a native Windows and Linux program. You need your own disc dump; no game code or data is included.
+Project Justice (Dreamcast, USA) as a native Windows and Linux program. You need your own disc dump; no game code or data is included.
+
+**New in 1.1.0**
+
+- **All characters**, in the Mods tab of the PC options (L3 + R3): makes every hidden character selectable. It is off by default and never changes your memory card, so switching it off leaves only what you have earned.
+
+Updating from 1.0.0: the game is built from your disc once more. Your settings and memory card stay.
+
+**Getting started**
 
 - **Windows:** unzip and run `ProjectJusticeRecomp.exe`.
 - **Linux:** `chmod +x` the AppImage and run it.
@@ -11,6 +19,7 @@ Press both stick buttons (L3 + R3) in game for the PC options:
 - widescreen and ultrawide up to 32:9, with the HUD in the middle or at the edges
 - 120 fps with blended in-between frames, on displays faster than 60 Hz
 - controller profiles for four players, rumble and volume
+- all hidden characters, without unlocking them
 
 **Known issues**
 

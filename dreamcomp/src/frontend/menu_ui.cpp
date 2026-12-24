@@ -1038,6 +1038,9 @@ std::string MenuUi::tab_sound() {
 
 std::string MenuUi::tab_mods() {
     std::string s;
+    if (cfg_.port)
+        for (const auto& m : cfg_.port->mod_switches)
+            s += row_onoff(m.key, m.label, draft_.get_bool(m.key, false), m.help, true);
     const std::string pack = draft_.get("texture_pack");
     const auto dir = texture_pack_dir(pack, config_dir_);
     s += row_onoff("texture_pack", "Texture pack", texture_pack_on(pack),

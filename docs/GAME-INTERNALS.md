@@ -29,3 +29,31 @@ Some cuts fade out the last picture: one render goes to `FB_W_SOF1 = 0x01712000`
 | `0x0C2FC089` | u8 | 1 in a tournament | observed |
 | `0x0C2FC3BC` | u8 | matches the player has won | counts up when a match is won; stayed 0 in a lost one |
 | `0x0C2FC0AC`, `0x0C2FC0AD` | u8 | how the first and second won rounds ended | changes with each win; the codes are not decoded |
+
+## Unlocks
+
+Read from the code (Ghidra) and checked in play, 2026-12-24.
+
+| Address | Meaning |
+|---|---|
+| `0x0C300FD4`, 0x100 bytes | the system save, as it goes to the memory card (scrambled with a random seed there) |
+| `0x0C301014` (save + 0x40), u16 | characters earned; `0x0C030CAC` adds to it after a story clear, from the table at `0x0C18327C` |
+| `0x0C301016` (save + 0x42), u16 | endings seen; also what the ending gallery shows |
+| `0x0C2FBF02`, u16 | working copy of save + 0x40, made by `0x0C02083E` after a load, a story clear or an option change. Never copied back |
+| `0x0C2FC120`, u16 | characters from the other players' cards |
+
+`0x0C033136` (r4 character) and `0x0C033126` (r4 bits) answer "is it unlocked" from the working copy, for every select screen. The attract demo picks its fighters with it too.
+
+| Bit | Character (id) | Bit | Character (id) |
+|---|---|---|---|
+| 0 | none: the seventh school's story, after an ending with each of the other six | 7 | Demon Hyo (27), when all endings are seen |
+| 1 | Wild Daigo (28) | 8 | Hinata's second version (42) |
+| 2 | Powered Akira (17) | 9 | Shoma's second version (44) |
+| 3 | Vatsu (29) | 10 | Boman's second version (49) |
+| 4 | Kurow (15) | 11 | Roy (7) |
+| 5 | Hyo (16) | 12 | Tiffany (8) |
+| 6 | Burning Batsu (26) | | |
+
+Bits 8-10 also come after 16 finished Arcade runs, story or free (counter at save + 0x44, `0x0C030DC4`; from the code, not played). The second versions have no cell of their own: hold Start while choosing the character.
+
+The "All characters" switch (`src/unlock.cpp`) sets bits 1-12 of the working copy every vblank and touches nothing else. Off again, it copies the saved word back, as the game does. Achievement rules that read the working copy get the saved word. Checked: an autosave with the switch on and one with it off hold the same 0x100 bytes.

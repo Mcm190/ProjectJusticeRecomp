@@ -18,6 +18,7 @@
 #include "dreamcomp/settings.h"
 #include "devtools.h"
 #include "achievements.h"
+#include "unlock.h"
 #include "widescreen.h"
 #ifdef PJ_GAME_LIBRARY
 #include "builder.h"
@@ -188,11 +189,22 @@ const dreamcomp::PortInfo kInfo = [] {
     p.early_args = early_args;
     p.players = 4;
     p.widescreen = pj::set_aspect;
-    p.on_start = pj::achievements_start;
+    p.on_start = [](dream::System& sys, dreamcomp::Settings& settings) {
+        pj::achievements_start(sys, settings);
+        pj::unlock_settings(settings);
+    };
+    p.on_settings_changed = pj::unlock_settings;
+    p.mod_switches = {{"unlock_characters", "All characters",
+                       "Makes every hidden character selectable: Hyo, Kurow, Vatsu, Roy, Tiffany, Burning Batsu, "
+                       "Demon Hyo, Wild Daigo, Powered Akira, and the second versions of Hinata, Shoma and Boman "
+                       "(hold Start while choosing them).<br/><br/>Your memory card is not changed: switch this off "
+                       "and only the characters you have earned are left. Story clears still count while it is on."
+                       "<br/><br/>Works from the next character select screen."}};
     p.on_vblank = [](dream::System& sys, dreamcomp::Settings&) {
 #ifndef PJ_GAME_LIBRARY
         pj::dev_vblank(sys);
 #endif
+        pj::unlock_vblank(sys);
         pj::achievements_vblank(sys);
     };
     p.hud.enabled = true;

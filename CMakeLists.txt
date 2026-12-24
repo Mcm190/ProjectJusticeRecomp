@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(projectjustice_recomp VERSION 1.0.0 LANGUAGES C CXX)
+project(projectjustice_recomp VERSION 1.1.0 LANGUAGES C CXX)
 
 # Project Justice (Dreamcast) as a native PC port, built with dreamcomp (vendored in dreamcomp/).
 #

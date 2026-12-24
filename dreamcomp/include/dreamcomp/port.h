@@ -98,6 +98,11 @@ struct PortInfo {
     // Relative to the game config directory; executable revisions may use different textures.
     const char* hud_overrides_file = "hud_overrides.ini";
 
+    // On/off settings of the port's own, off by default, first in the Mods tab (docs/FRONTEND.md). They
+    // apply live: the port reads them in on_start and on_settings_changed. `help` is RML.
+    struct ModSwitch { const char* key; const char* label; const char* help; };
+    std::vector<ModSwitch> mod_switches;
+
     // Anything else the port wants each vblank (cheats, debug overlays...).
     void (*on_vblank)(dream::System& sys, Settings& settings) = nullptr;
     // On the guest thread after the in-game settings menu applies a draft.

@@ -13,6 +13,7 @@
 #include "dream/runtime/system.h"
 #include "dreamcomp/settings.h"
 #include "rl_achievements.h"
+#include "unlock.h"
 
 namespace {
 constexpr std::uint32_t kRam = 0x0C000000u, kRamSize = 16u << 20;
@@ -23,7 +24,7 @@ std::uint32_t read_ram(std::uint32_t address, std::uint8_t* out, std::uint32_t n
     if (address >= kRamSize) return 0;
     if (n > kRamSize - address) n = kRamSize - address;
     dream::Memory& m = static_cast<dream::System*>(ud)->memory;
-    for (std::uint32_t i = 0; i < n; ++i) out[i] = m.read8(kRam + address + i);
+    for (std::uint32_t i = 0; i < n; ++i) out[i] = m.read8(pj::unlock_earned(kRam + address + i));
     return n;
 }
 }  // namespace

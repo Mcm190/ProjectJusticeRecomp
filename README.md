@@ -54,6 +54,7 @@ The first start asks for your disc and builds the game from it:
 - The game's own 60 fps, or 120 with blended in-between frames on faster displays.
 - Four players, controller profiles, rumble, and keyboard.
 - Memory card saves.
+- All hidden characters without unlocking them, if you want: Mods, "All characters" in the PC options. It never changes your memory card, so switching it off leaves what you earned.
 - `--prepare`, a setup step without a window, for launchers.
 
 The Dreamcast has no programmable shaders, so there are none to translate: its fixed graphics functions are reproduced by the renderer's own.
