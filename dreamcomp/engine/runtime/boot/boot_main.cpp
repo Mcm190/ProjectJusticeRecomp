@@ -364,6 +364,11 @@ struct Live {
     Live(dream::mem::DcMemory& memory, const dream::pvr::Core& pvr) : memory_(memory), pvr_(pvr) {}
     Pacing pacing;
     bool frame_opts = false, spare_ready = false, dual = false, second = false;
+    // How far this vblank is behind the pacing clock's start of its frame, in guest frames: below 1
+    // there is time left. Set before each present; 0 when nothing paces the run.
+    double late_frames = 0;
+    unsigned left_out_in_a_row = 0;
+    std::uint64_t left_out = 0, interp_left_out = 0;
 #ifdef DREAM_REUSE_DIRECT_FRAMES
     bool reuse_direct = true;
 #else
@@ -464,11 +469,13 @@ struct Live {
             error = offscreen.error();
             return false;
         }
-        if (interpolate && interpolate_only_above_60) {
+        if (interpolate && interpolate_only_from_120) {
             const float hz = window.refresh_rate();
-            interpolate = hz > 61.0f;
+            // Two pictures per game frame need a display that shows 119.88 a second. On anything
+            // slower (75, 100 Hz) the swapchain's queue fills and holds the game itself back.
+            interpolate = hz > 119.0f;
             std::printf("interpolation: display %.0f Hz, %s\n", static_cast<double>(hz),
-                        interpolate ? "on" : "off (60 Hz or unknown)");
+                        interpolate ? "on" : "off (below 120 Hz or unknown)");
         }
         // Inserted frames are sampled directly by the presenter, just like native
         // frames. Leave the image shader-readable rather than in transfer layout.
@@ -837,6 +844,20 @@ struct Live {
         const bool overlay_up = overlay_open();
         // An open overlay owns the keyboard and pads; the game keeps running with them released.
         window.set_game_input_blocked(overlay_up);
+        // The display takes fewer pictures than the game makes, or this PC is too slow for them:
+        // leave pictures out rather than wait, because waiting here slows the game and its sound
+        // down. The in-between one goes first; a real one only when that was not enough, and
+        // never more than two in a row.
+        if (late_frames >= 1.0 && interp_ready) {
+            interp_ready = false;
+            ++interp_left_out;
+        }
+        if (late_frames >= 2.0 && left_out_in_a_row < 2 && !menu.is_open()) {
+            ++left_out_in_a_row;
+            ++left_out;
+            return true;
+        }
+        left_out_in_a_row = 0;
         // The same offscreen image is still on the compositor. Keep the
         // vblank, input and audio clocks running but avoid another acquire
         // and submission. Refresh at least every third tick for surface
@@ -1413,7 +1434,7 @@ struct Live {
     unsigned want_scale = 0;  // dreamcomp: a scale asked for at run time, 0: none
     bool await_render = false;
     unsigned repeat_budget = 0;
-    bool interpolate_only_above_60 = false;
+    bool interpolate_only_from_120 = false;
     dream::render::vk::Offscreen interp_off;
     dream::render::Frame prev_frame, interp_frame;
     std::vector<dream::render::StripPair> interp_pairs;
@@ -1900,8 +1921,8 @@ void usage(const char* argv0, std::FILE* out) {
         "  --render-aspect A      render target shape for anamorphic widescreen (e.g. 1.7778)\n"
         "  --fullscreen           start fullscreen (Alt+Enter toggles)\n"
         "  --interpolate          draw a blended frame between two game frames (needs a display\n"
-        "                         above 60 Hz to be seen; docs/INTERPOLATION.md in dreamcomp)\n"
-        "  --interpolate-auto     the same, only when the window's display is above 60 Hz\n"
+        "                         of 120 Hz or more; docs/INTERPOLATION.md in dreamcomp)\n"
+        "  --interpolate-auto     the same, only when the window's display has 120 Hz or more\n"
         "  --frame-optimizations  experimental batching, image scaling and direct frame reuse\n"
         "  --sync-display         pace at the display's rate when it is within 0.5%% of the\n"
         "                         game's (60 Hz for a 59.94 Hz game: +0.1%% speed, no repeats)\n"
@@ -2090,7 +2111,7 @@ int main(int argc, char** argv) {
     bool fullscreen = false;              // --fullscreen (dreamcomp); Alt+Enter toggles
     bool interpolate_frames = false;      // --interpolate (dreamcomp): a blended frame between renders
     bool frame_optimizations = false;
-    bool interpolate_auto = false;        // --interpolate-auto: only on displays above 60 Hz
+    bool interpolate_auto = false;        // --interpolate-auto: only on displays of 120 Hz or more
     bool sync_display = false;            // --sync-display (dreamcomp): pace at the display's rate
     std::string vmu;                  // --vmu FILE: a 128 KB memory-card image in the standard
                                       // layout, as any Dreamcast tool or emulator writes. Writes
@@ -2748,7 +2769,7 @@ int main(int argc, char** argv) {
         live->frame_opts = frame_optimizations;
         live->writeback = writeback;
         live->interpolate = interpolate_frames || interpolate_auto;
-        live->interpolate_only_above_60 = interpolate_auto && !interpolate_frames;
+        live->interpolate_only_from_120 = interpolate_auto && !interpolate_frames;
         live->pace_interpolation = !unthrottled;
         live->sync.enabled = sync_display;
         auto env_ms = [](const char* name, std::chrono::nanoseconds& out) {
@@ -2950,6 +2971,10 @@ int main(int argc, char** argv) {
                 else
                     precise_sleep_until(aim);
             }
+            live->late_frames =
+                unthrottled || frame_s <= 0 || due.time_since_epoch().count() == 0
+                    ? 0.0
+                    : std::chrono::duration<double>(vblank_at - due).count() / frame_s;
             live->pacing.presenting();
             const auto present_start = std::chrono::steady_clock::now();
             if (!live->present(sys.spg.frames(), sys.ctx.cycles))
@@ -3616,6 +3641,11 @@ int main(int argc, char** argv) {
                                       : 0.0,
                 static_cast<unsigned long long>(live->interp_jumped),
                 live->interp_rendered ? live->interp_ms / static_cast<double>(live->rendered) : 0.0);
+        if (live->left_out || live->interp_left_out)
+            std::printf("pacing: pictures left out to keep the game at full speed: %llu in-between, "
+                        "%llu of the game's own\n",
+                        static_cast<unsigned long long>(live->interp_left_out),
+                        static_cast<unsigned long long>(live->left_out));
         std::printf("optimization counters: %llu strip draws, %llu secondary draws, %llu reused presentations\n",
                     static_cast<unsigned long long>(live->strip_calls),
                     static_cast<unsigned long long>(live->secondary_draws),

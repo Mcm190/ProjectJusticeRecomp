@@ -18,7 +18,7 @@ keeps running at its own 60 Hz (series rule: never change the logic rate).
    and 1/w; texture coordinates and colours from the newer frame), unpaired strips as in the newer
    frame. HUD primitives do not move, so they blend to themselves.
 4. Presentation: in-between frame, then the real frame half a game-frame later. One game frame of
-   added latency (~16.7 ms). Only useful on displays above 60 Hz; off otherwise.
+   added latency (~16.7 ms). Needs a display of 120 Hz or more; off otherwise.
 5. Camera cuts (median displacement far above normal) skip the in-between frame.
 
 ## Gates
@@ -40,8 +40,8 @@ keeps running at its own 60 Hz (series rule: never change the logic rate).
 
 ## Using it
 
-Setting `fps`: `auto` (default: blend only when the window's display refreshes above 60 Hz),
-`120` (always; on a 60 Hz panel this halves the game's speed), `60` (off). Engine flags:
+Setting `fps`: `auto` (default: blend only when the window's display refreshes at 120 Hz or more),
+`120` (always; what the display can't take is left out), `60` (off). Engine flags:
 `--interpolate`, `--interpolate-auto`. The end-of-run report prints an `interpolation:` line
 (blended frames, cuts, paired vertices, strips not blended, cost). `DREAM_SHOT_INTERP=1` makes
 every screenshot also write the blended frame before it (`screenshot-NNN-interp.ppm`).

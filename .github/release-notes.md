@@ -1,10 +1,15 @@
 Project Justice (Dreamcast, USA) as a native Windows and Linux program. You need your own disc dump; no game code or data is included.
 
+**New in 1.1.1**
+
+- **Fixed: the game ran slowly, with crackling and distorted sound**, on displays between 60 and 120 Hz (75 and 100 Hz, for example). It showed two pictures per frame there, more than such a display can take, and waited for it. In-between frames are now only used from 120 Hz up.
+- When a display or PC can't keep up, the game now leaves pictures out instead of slowing down. This also covers 50 Hz displays and "120" chosen on a 60 Hz one. (#2)
+
 **New in 1.1.0**
 
 - **All characters**, in the Mods tab of the PC options (L3 + R3): makes every hidden character selectable. It is off by default and never changes your memory card, so switching it off leaves only what you have earned.
 
-Updating from 1.0.0: the game is built from your disc once more. Your settings and memory card stay.
+Updating: the game is built from your disc once more. Your settings and memory card stay.
 
 **Getting started**
 
@@ -17,7 +22,7 @@ Press both stick buttons (L3 + R3) in game for the PC options:
 
 - 1x to 8x resolution, windowed or fullscreen
 - widescreen and ultrawide up to 32:9, with the HUD in the middle or at the edges
-- 120 fps with blended in-between frames, on displays faster than 60 Hz
+- 120 fps with blended in-between frames, on displays of 120 Hz or more
 - controller profiles for four players, rumble and volume
 - all hidden characters, without unlocking them
 

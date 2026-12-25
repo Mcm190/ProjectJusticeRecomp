@@ -51,7 +51,7 @@ The first start asks for your disc and builds the game from it:
 
 - Native game code. The console's graphics and sound chips are emulated around it, with a Vulkan renderer.
 - 1x to 8x resolution, and any window shape up to 32:9. Menus and other 2D screens stay 4:3.
-- The game's own 60 fps, or 120 with blended in-between frames on faster displays.
+- The game's own 60 fps, or 120 with blended in-between frames on displays of 120 Hz or more.
 - Four players, controller profiles, rumble, and keyboard.
 - Memory card saves.
 - All hidden characters without unlocking them, if you want: Mods, "All characters" in the PC options. It never changes your memory card, so switching it off leaves what you earned.

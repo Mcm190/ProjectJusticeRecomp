@@ -92,7 +92,7 @@
     {
       "id": "frame_rate",
       "label": "Frame rate",
-      "help": "The game runs at 60. Auto blends in extra frames on displays faster than 60 Hz.",
+      "help": "The game runs at 60. Auto blends in extra frames on displays of 120 Hz or more.",
       "choices": [
         { "label": "Auto", "set": { "fps": "auto" } },
         { "label": "120", "set": { "fps": "120" } },

@@ -150,3 +150,13 @@ from a library built on the player's machine. The executable's rules moved to `_
 path) is read back once, averaged down to the console's size and written to video memory, whatever
 `--framebuffer-writeback` says. Before, a title that fades from its previous picture showed whatever
 was in that memory. Renders to display buffers are untouched, so nothing is read back otherwise.
+
+## The display never holds the game back (Project Justice, 2026-12-25)
+
+`engine/runtime/boot/boot_main.cpp`: `--interpolate-auto` turned interpolation on above 61 Hz. Two
+presents per guest frame do not fit a 75 or 100 Hz display, so FIFO presentation blocked the guest
+thread and the game and its sound ran slow (0.6x at 75 Hz). It now needs 120 Hz. In addition a
+vblank that comes a guest frame or more behind the pacing clock's start of its frame leaves out the
+in-between picture, and one two frames behind the game's own (at most two in a row). Measured with
+gamescope at 45 s of guest time: 75 Hz 70.9 s before, 45.0 s after; `fps = 120` on 60 Hz 88.2 s
+before, 45.1 s after; 50 Hz 45.1 s; 120 and 144 Hz still present every in-between picture.
