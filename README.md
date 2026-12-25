@@ -33,7 +33,7 @@ Pressing both stick buttons (L3 + R3) opens the PC options at any time:
 
 ![A fight in the amusement park](docs/images/amusement-park.jpg)
 
-![The fighter select screen in Free Mode](docs/images/fighter-select.jpg)
+![The fighter select screen in Free Mode](docs/images/fighter-select.jpg) 
 
 ![A story scene](docs/images/story.jpg)
 
