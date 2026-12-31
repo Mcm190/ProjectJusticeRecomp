@@ -55,9 +55,31 @@ The first start asks for your disc and builds the game from it:
 - Four players, controller profiles, rumble, and keyboard.
 - Memory card saves.
 - All hidden characters without unlocking them, if you want: Mods, "All characters" in the PC options. It never changes your memory card, so switching it off leaves what you earned.
+- Unlimited special meter, in the same place: human players never run out of power for specials and team-ups.
+- [Portable](#keeping-everything-in-one-folder), if you want: saves, settings and everything else in one folder.
 - `--prepare`, a setup step without a window, for launchers.
 
 The Dreamcast has no programmable shaders, so there are none to translate: its fixed graphics functions are reproduced by the renderer's own.
+
+## Keeping everything in one folder
+
+Normally your save, settings and the built game are kept in your user folder. Start the game with `--data` and a folder, and it keeps them there instead: save (`vmu_a1.bin`), settings, controls, the built game, textures and mods.
+
+**Windows:** make a text file next to `ProjectJusticeRecomp.exe`, name it `Portable.bat`, put these two lines in it, and start the game with it from then on:
+
+```bat
+cd /d "%~dp0"
+start "" ProjectJusticeRecomp.exe --data data
+```
+
+**Linux:** the same as a script next to the AppImage, made executable:
+
+```sh
+#!/bin/sh
+cd "$(dirname "$0")" && exec ./ProjectJusticeRecomp-*.AppImage --data data
+```
+
+To take an existing save along, copy `vmu_a1.bin` from `%APPDATA%\dreamcomp\projectjustice` (Linux: `~/.config/dreamcomp/projectjustice`) into the new `data` folder. The folder can be moved or copied. If the disc image is no longer where it was, the game says so: choose it again with Load Game.
 
 ## Building from source
 

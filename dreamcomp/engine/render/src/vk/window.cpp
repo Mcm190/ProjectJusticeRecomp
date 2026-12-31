@@ -1143,7 +1143,12 @@ void Window::destroy() {
 // SDL knows where each host keeps per-user settings, which is the only reason this lives in the
 // SDL layer rather than beside the binding model: the model stays free of SDL so it can be tested
 // on a runner with no window.
+static std::string g_bindings_path;  // dreamcomp
+void set_bindings_path(std::string path) { g_bindings_path = std::move(path); }
+
 std::string default_bindings_path() {
+    if (!g_bindings_path.empty())
+        return g_bindings_path;
     char* dir = SDL_GetPrefPath("dream-recomp", "dream-recomp");
     if (!dir)
         return {};

@@ -93,3 +93,9 @@ including unmodified Classic and conditional aim behavior. Select/Back already
 opens the port overlay; verified open/close and mouse release/restore.
 PortInfo::controller_help optionally describes a port's specific mode controls.
 Isolated patch in Army Men: patches/dreamcomp-contextual-controller.patch.
+
+## 2026-12-31: another place for the bindings file
+
+`set_bindings_path()` (`render/vk/window.h`) replaces what `default_bindings_path()` returns, and with it the
+place of `pipeline_cache.bin` and Windows crash dumps. Project Justice uses it for `--data`. Without a call
+nothing changes.

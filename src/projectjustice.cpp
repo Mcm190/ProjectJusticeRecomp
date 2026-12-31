@@ -1,6 +1,6 @@
 // Project Justice: what this port tells dreamcomp, and the steps before the game starts.
 //
-//   --data DIR             settings, memory card and built game code in DIR instead of the per-user folder
+//   --data DIR             everything the game writes goes in DIR instead of the per-user folders
 //   --prepare --rom=FILE   check the disc and build the game code without a window, then exit
 //                          (RecompLauncher's Easy Setup; prints "progress <0-1> <text>")
 #include <cstdio>
@@ -11,6 +11,7 @@
 #include <thread>
 #include <vector>
 
+#include "dream/render/vk/window.h"
 #include "dream/runtime/gdrom/disc.h"
 #include "dream/runtime/sha1.h"
 #include "dream/translator/config/game_config.h"
@@ -18,6 +19,7 @@
 #include "dreamcomp/settings.h"
 #include "devtools.h"
 #include "achievements.h"
+#include "meter.h"
 #include "unlock.h"
 #include "widescreen.h"
 #ifdef PJ_GAME_LIBRARY
@@ -154,6 +156,13 @@ void early_args(std::vector<std::string>& args, const fs::path& exe_dir) {
         const fs::path dir = fs::u8path(data);
         std::error_code ec;
         fs::create_directories(dir, ec);
+        // Controls (and the graphics cache beside them). Versions before 1.2.0 kept them in the per-user
+        // folder even with --data: take those along once.
+        const fs::path controls = dir / "bindings.txt";
+        const fs::path before = fs::u8path(dream::render::vk::default_bindings_path());
+        if (!before.empty() && !fs::exists(controls, ec)) fs::copy_file(before, controls, ec);
+        const auto utf8 = controls.u8string();
+        dream::render::vk::set_bindings_path(std::string(utf8.begin(), utf8.end()));
         if (!has(args, "--settings")) {
             args.push_back("--settings");
             args.push_back((dir / "settings.ini").string());
@@ -192,19 +201,28 @@ const dreamcomp::PortInfo kInfo = [] {
     p.on_start = [](dream::System& sys, dreamcomp::Settings& settings) {
         pj::achievements_start(sys, settings);
         pj::unlock_settings(settings);
+        pj::meter_settings(settings);
     };
-    p.on_settings_changed = pj::unlock_settings;
+    p.on_settings_changed = [](dreamcomp::Settings& settings) {
+        pj::unlock_settings(settings);
+        pj::meter_settings(settings);
+    };
     p.mod_switches = {{"unlock_characters", "All characters",
                        "Makes every hidden character selectable: Hyo, Kurow, Vatsu, Roy, Tiffany, Burning Batsu, "
                        "Demon Hyo, Wild Daigo, Powered Akira, and the second versions of Hinata, Shoma and Boman "
                        "(hold Start while choosing them).<br/><br/>Your memory card is not changed: switch this off "
                        "and only the characters you have earned are left. Story clears still count while it is on."
-                       "<br/><br/>Works from the next character select screen."}};
+                       "<br/><br/>Works from the next character select screen."},
+                      {"unlimited_meter", "Unlimited special meter",
+                       "Your special meter stays at its maximum of 5 while you fight, so you never run out of power for "
+                       "specials and team-ups.<br/><br/>Works for every human player, in all modes. The computer's "
+                       "meter is left alone.<br/><br/>Works right away, also in the middle of a match."}};
     p.on_vblank = [](dream::System& sys, dreamcomp::Settings&) {
 #ifndef PJ_GAME_LIBRARY
         pj::dev_vblank(sys);
 #endif
         pj::unlock_vblank(sys);
+        pj::meter_vblank(sys);
         pj::achievements_vblank(sys);
     };
     p.hud.enabled = true;

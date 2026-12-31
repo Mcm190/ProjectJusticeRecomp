@@ -19,10 +19,12 @@ Some cuts fade out the last picture: one render goes to `FB_W_SOF1 = 0x01712000`
 | Address | Size | Meaning | Confidence |
 |---|---|---|---|
 | `0x0C301ED2`, `0x0C3023D2` | u16 | health of players 1 and 2, full = 200 (player structs are 0x500 apart) | written and seen to work |
-| `0x0C301F9D`, `0x0C30249D` | u8 | power stock | matches the screen |
+| `0x0C301F9D`, `0x0C30249D` | u8 | power stock of the left and right side, 0 to 5 | written and seen to work |
+| `0x0C303A80`, `0x0C303B00` | u8 | 1 while the computer plays the left / right side | six modes, both sides |
 | `0x0C2FC087` | u8 | 1 in a player's game, 0 in the attract demo | observed |
 | `0x0C2FC08A` | u8 | story episode, from 0 | observed for five episodes |
-| `0x0C2FC093` | u8 | 1 round running, 2 round over | observed |
+| `0x0C2FC092` | u8 | 1 while the fighters can move | observed |
+| `0x0C2FC093` | u8 | 1 round running (from the introductions on), 2 round over | observed |
 | `0x0C2FC0B4` | u8 | rounds the player has won in this match | 1, 2 in won matches; stayed 0 in a lost one |
 | `0x0C2FC0B5` | u8 | the same for player 2 (or the computer) | 1, 2 in a lost match |
 | `0x0C2FC090` | u8 | becomes 1 when the ending starts | three story runs; never in a lost one |
@@ -57,3 +59,11 @@ Read from the code (Ghidra) and checked in play, 2026-12-24.
 Bits 8-10 also come after 16 finished Arcade runs, story or free (counter at save + 0x44, `0x0C030DC4`; from the code, not played). The second versions have no cell of their own: hold Start while choosing the character.
 
 The "All characters" switch (`src/unlock.cpp`) sets bits 1-12 of the working copy every vblank and touches nothing else. Off again, it copies the saved word back, as the game does. Achievement rules that read the working copy get the saved word. Checked: an autosave with the switch on and one with it off hold the same 0x100 bytes.
+
+## Special meter
+
+A match starts with 3 of 5 power; a team-up takes 2. Training has its own refill.
+
+The "Unlimited special meter" switch (`src/meter.cpp`) writes 5 to the power stock of every side a human plays, each vblank, while `0x0C2FC087` and `0x0C2FC092` are 1. The computer flags are only complete by then: outside story they are set in the frame the fighters start to move, not during the introductions.
+
+Checked on 2026-12-31 with scripted players: story on either controller, versus, training, and league with a player against the computer keep the human side at 5. The computer's side, a league match between two computers and the attract demo have the same values as with the switch off. In one versus match, eight team-ups in a row came out, against one with the switch off.

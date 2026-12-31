@@ -140,6 +140,16 @@
       "defaults": { "unlock_characters": "false" }
     },
     {
+      "id": "unlimited_meter",
+      "label": "Unlimited special meter",
+      "help": "Human players never run out of power for specials and team-ups.",
+      "choices": [
+        { "label": "Off", "set": { "unlimited_meter": "false" } },
+        { "label": "On", "set": { "unlimited_meter": "true" } }
+      ],
+      "defaults": { "unlimited_meter": "false" }
+    },
+    {
       "id": "rumble",
       "label": "Rumble strength",
       "group": "Controllers",

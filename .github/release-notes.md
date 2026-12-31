@@ -1,5 +1,10 @@
 Project Justice (Dreamcast, USA) as a native Windows and Linux program. You need your own disc dump; no game code or data is included.
 
+**New in 1.2.0**
+
+- **Unlimited special meter**, in the Mods tab of the PC options (L3 + R3): human players always have full power for specials and team-ups, in every mode. The computer's meter is left alone. Off by default. (#4)
+- **Everything in one folder:** started with `--data` and a folder, the game now keeps your controls there too, next to the save, settings and built game. [How to set it up](https://github.com/Mcm190/ProjectJusticeRecomp#keeping-everything-in-one-folder). (#4)
+
 **New in 1.1.1**
 
 - **Fixed: the game ran slowly, with crackling and distorted sound**, on displays between 60 and 120 Hz (75 and 100 Hz, for example). It showed two pictures per frame there, more than such a display can take, and waited for it. In-between frames are now only used from 120 Hz up.
@@ -24,7 +29,7 @@ Press both stick buttons (L3 + R3) in game for the PC options:
 - widescreen and ultrawide up to 32:9, with the HUD in the middle or at the edges
 - 120 fps with blended in-between frames, on displays of 120 Hz or more
 - controller profiles for four players, rumble and volume
-- all hidden characters, without unlocking them
+- all hidden characters, without unlocking them, and unlimited special meter
 
 **Known issues**
 

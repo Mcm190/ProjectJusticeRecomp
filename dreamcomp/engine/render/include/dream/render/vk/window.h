@@ -298,5 +298,7 @@ private:
 // beside whichever game happened to be running. Empty when SDL cannot name such a place, which the
 // caller should treat as "do not persist" rather than as a failure.
 std::string default_bindings_path();
+// dreamcomp: another file (UTF-8 path) in its place, for ports that keep everything in one folder.
+void set_bindings_path(std::string path);
 
 }  // namespace dream::render::vk
